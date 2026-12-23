@@ -2,6 +2,11 @@
 
 Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEUR.MINEUR.CORRECTIF.
 
+## [1.24.6] - 2026-12-23
+
+### Sécurité
+- **vue-i18n 11.4.16 → 11.4.29** (et @intlify 11.4.29) : trois avis signalés par Dependabot le 6 et le 22 décembre 2026, deux élevés et un modéré (GHSA-9qc3-h48f-7h96, GHSA-7356-3q55-jvxm, GHSA-786j-gfwp-vhm5 : contournements de `sanitizeTranslatedHtml` et d'`escapeParameter`), corrigés à partir de 11.4.22. Le site ne met aucune traduction en HTML, mais la bibliothèque est servie aux visiteurs : elle passe au dernier correctif de la même série, version figée. `npm audit` (dépendances de développement comprises) : 0 vulnérabilité. Le fichier servi porte sa version dans son nom (`/vendor/vue-i18n-11.4.29.js`), le cache des visiteurs se renouvelle seul.
+
 ## [1.24.3] - 2026-11-26
 
 ### Modifié
