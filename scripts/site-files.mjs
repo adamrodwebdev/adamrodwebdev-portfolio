@@ -12,6 +12,9 @@ export const PUBLIC_ENTRIES = [
   // Fichier de validation de Google Search Console (1.18.4), servi tel quel : à ne pas supprimer tant que
   // la propriété adamrodwebdev.com est validée par ce fichier
   'googled16b9e042ea88c46.html',
+  // Les vendeurs autorisés des publicités de Lumirift (1.24.5) : AdMob lit ce fichier sur le domaine du développeur
+  // déclaré dans Google Play. Une seule ligne, l'identifiant d'éditeur du compte AdMob de Lumirift
+  'app-ads.txt',
   'manifest.webmanifest', 'robots.txt', 'sitemap.xml',
   'assets', 'css', 'fonts', 'js', 'en', 'ru', 'it', 'es', 'lumirift',
 ];
