@@ -2,6 +2,11 @@
 
 Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEUR.MINEUR.CORRECTIF.
 
+## [1.24.5] - 2026-12-23
+
+### Ajouté
+- **`/app-ads.txt`**, à la racine du site, pour la sortie de Lumirift sur Google Play (accord de l'utilisateur du 23 décembre 2026, transmis par la session Lumirift) : une ligne qui déclare Google (AdMob) vendeur autorisé des publicités de Lumirift, avec l'identifiant d'éditeur du compte AdMob du jeu (`pub-9995748323320786`, celui de `android/admob-release.properties` dans le dépôt de Lumirift) et l'identifiant de certification de Google (`f08c47fec0942fa0`, le même pour tous les éditeurs). Servi en texte brut, sans redirection ; un test le vérifie.
+
 ## [1.24.3] - 2026-11-26
 
 ### Modifié

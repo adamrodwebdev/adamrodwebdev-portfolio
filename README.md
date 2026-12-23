@@ -65,6 +65,7 @@ fonts/                  Clivage (la police signature, exclusive : copiée du dé
 lumirift/               Médias de la page du jeu Lumirift ; privacy/ : la politique de confidentialité de son application Android (page écrite à la main, adresse donnée à Google Play : ne pas la déplacer)
 404.html, merci.html, mentions-legales.html, en/, ru/, it/, es/ (pages écrites à la main)
 googled16b9e042ea88c46.html  Validation Google Search Console (1.18.4), servie telle quelle : ne pas supprimer
+app-ads.txt             Vendeurs autorisés des publicités de Lumirift (AdMob, 1.24.5), servi tel quel : ne pas supprimer tant que le jeu affiche des publicités
 robots.txt, sitemap.xml, manifest.webmanifest
 
 scripts/build.mjs       La génération : enchaîne les étapes ci-dessous et écrit dist/
