@@ -80,6 +80,13 @@ test('google search console : le fichier de validation, servi octet pour octet �
   expect(await response.text()).toBe('google-site-verification: googled16b9e042ea88c46.html');
 });
 
+test('app-ads.txt : les vendeurs autorisés des publicités de Lumirift, en texte, à la racine, sans redirection (1.24.5)', async ({ request }) => {
+  const response = await request.get('/app-ads.txt', { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toMatch(/^text\/plain/);
+  expect(await response.text()).toBe('google.com, pub-9995748323320786, DIRECT, f08c47fec0942fa0\n');
+});
+
 test("les fichiers internes du dépôt ne sont pas servis", async ({ request }) => {
   for (const path of ['/README.md', '/CHANGELOG.md', '/ROADMAP.md', '/package.json', '/package-lock.json', '/netlify.toml',
     '/.gitignore', '/templates/index.html', '/scripts/build.mjs', '/tests/site.spec.mjs', '/node_modules/vue/package.json', '/_headers']) {

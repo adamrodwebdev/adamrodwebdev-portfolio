@@ -7,6 +7,11 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEU
 ### Sécurité
 - **vue-i18n 11.4.16 → 11.4.29** (et @intlify 11.4.29) : trois avis signalés par Dependabot le 6 et le 22 décembre 2026, deux élevés et un modéré (GHSA-9qc3-h48f-7h96, GHSA-7356-3q55-jvxm, GHSA-786j-gfwp-vhm5 : contournements de `sanitizeTranslatedHtml` et d'`escapeParameter`), corrigés à partir de 11.4.22. Le site ne met aucune traduction en HTML, mais la bibliothèque est servie aux visiteurs : elle passe au dernier correctif de la même série, version figée. `npm audit` (dépendances de développement comprises) : 0 vulnérabilité. Le fichier servi porte sa version dans son nom (`/vendor/vue-i18n-11.4.29.js`), le cache des visiteurs se renouvelle seul.
 
+## [1.24.5] - 2026-12-23
+
+### Ajouté
+- **`/app-ads.txt`**, à la racine du site, pour la sortie de Lumirift sur Google Play (accord de l'utilisateur du 23 décembre 2026, transmis par la session Lumirift) : une ligne qui déclare Google (AdMob) vendeur autorisé des publicités de Lumirift, avec l'identifiant d'éditeur du compte AdMob du jeu (`pub-9995748323320786`, celui de `android/admob-release.properties` dans le dépôt de Lumirift) et l'identifiant de certification de Google (`f08c47fec0942fa0`, le même pour tous les éditeurs). Servi en texte brut, sans redirection ; un test le vérifie.
+
 ## [1.24.3] - 2026-11-26
 
 ### Modifié
