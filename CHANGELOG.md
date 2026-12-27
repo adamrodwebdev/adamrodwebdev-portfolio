@@ -2,12 +2,23 @@
 
 Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEUR.MINEUR.CORRECTIF.
 
-## [1.24.4] - 2026-11-26
+## [1.24.7] - 2026-11-26
 
 ### Modifié
 - **Clivage protégée sans rien payer** (décision de l'utilisateur du 26 novembre 2026 : la police reste sur le site). Le site passe à la découpe v3 de la fonderie (`clivage-v3-*.woff2`, mêmes mesures), qui le dit dans ses tables : copyright (`name` 0), licence (13), adresse de la licence (14, vers les mentions légales), `fsType` 2 (licence restreinte), et une marque de canal. Nouveau nom de fichier, car les polices sont en cache un an.
 - **Mentions légales** : une section « Propriété intellectuelle » (en anglais « Intellectual property ») : Clivage et nos animations, images, sons et bande-son, tous droits réservés, sans licence d'extraction ni de réutilisation. La bande-son y porte enfin son nom, « Sfumato » (« Ascension » était resté d'une version passée).
 - `npm run assets:lock` n'épingle plus que les fichiers privés que le `.gitignore` de la branche déclare : un module d'une autre branche, déjà dans le dépôt privé, n'arrive plus dans celle-ci (le code de l'emblème et de /learn/ y est, pour leurs PR).
+
+## [1.24.6] - 2026-12-23
+
+### Sécurité
+- **vue-i18n 11.4.16 → 11.4.29** (et @intlify 11.4.29) : trois avis signalés par Dependabot le 6 et le 22 décembre 2026, deux élevés et un modéré (GHSA-9qc3-h48f-7h96, GHSA-7356-3q55-jvxm, GHSA-786j-gfwp-vhm5 : contournements de `sanitizeTranslatedHtml` et d'`escapeParameter`), corrigés à partir de 11.4.22. Le site ne met aucune traduction en HTML, mais la bibliothèque est servie aux visiteurs : elle passe au dernier correctif de la même série, version figée. `npm audit` (dépendances de développement comprises) : 0 vulnérabilité. Le fichier servi porte sa version dans son nom (`/vendor/vue-i18n-11.4.29.js`), le cache des visiteurs se renouvelle seul.
+
+## [1.24.5] - 2026-12-23
+
+### Ajouté
+- **`/app-ads.txt`**, à la racine du site, pour la sortie de Lumirift sur Google Play (accord de l'utilisateur du 23 décembre 2026, transmis par la session Lumirift) : une ligne qui déclare Google (AdMob) vendeur autorisé des publicités de Lumirift, avec l'identifiant d'éditeur du compte AdMob du jeu (`pub-9995748323320786`, celui de `android/admob-release.properties` dans le dépôt de Lumirift) et l'identifiant de certification de Google (`f08c47fec0942fa0`, le même pour tous les éditeurs). Servi en texte brut, sans redirection ; un test le vérifie.
+
 ## [1.24.3] - 2026-11-26
 
 ### Modifié
