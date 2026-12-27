@@ -399,7 +399,8 @@ test('polices (1.24.0) : le texte en Clivage attend sa police, le texte courant 
   let release;
   const held = new Promise((resolve) => { release = resolve; });
   await page.route(/\.woff2$/, async (route) => { await held; await route.continue(); });
-  await page.goto('/');
+  // Sans attendre `load` : WebKit le retarde parfois tant que les polices sont retenues (1.24.7)
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('html')).toHaveClass(/\bfonts-staged\b/);
   // Les fichiers des polices partent avec leur feuille, préchargés comme la feuille les déclare
   await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(4);
@@ -425,7 +426,8 @@ test('polices (1.24.0) : le texte en Clivage attend sa police, le texte courant 
 
 test('polices (1.24.0) : si elles tardent, le texte en Clivage paraît en repli au bout de 2,5 s', async ({ page }) => {
   await page.route(/\.woff2$/, () => {});   // jamais servies
-  await page.goto('/');
+  // Sans attendre `load` : WebKit le retarde parfois tant que les polices sont retenues (1.24.7)
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   const line = page.locator('.hero__title .hero__line').first();
   expect((await ink(line)).fill).toBe('rgba(0, 0, 0, 0)');
   await expect(page.locator('html')).toHaveClass(/\bfonts-late\b/, { timeout: 5000 });
