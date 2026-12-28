@@ -6,6 +6,7 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEU
 
 ### Modifié
 - **Mentions légales** : elles nomment les deux choses que le site garde dans le navigateur, la préférence de thème (`arwd-theme`) et le repère des polices déjà chargées (`arwd-fonts`), qui manquait. Un test échoue si le code garde une clé que les mentions ne nomment pas.
+- **Génération chez Netlify** : elle copie d'abord nos composants, puis génère le site ; les paquets s'installent sans jouer de script.
 
 ### Corrigé
 - **Serveur d'aperçu** (`npm run serve`, jamais en ligne) : il n'écoute plus que ce PC (`127.0.0.1`), et une adresse mal formée (`/%zz`, `//`) reçoit un 400 au lieu de l'arrêter. Les tests Playwright passent par la même adresse.

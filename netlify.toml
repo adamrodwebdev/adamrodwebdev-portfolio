@@ -2,11 +2,14 @@
 # puis la génération écrit le site dans dist/, seul dossier publié (1.9.0).
 [build]
   publish = "dist"
-  # Fichiers publiés, Vue et vue-i18n figés, gabarits précompilés, pages traduites, dist/_headers
-  command = "npm run build"
+  # D'abord nos composants (Node seul, aucun paquet), puis la génération, qui n'a plus besoin d'accès :
+  # fichiers publiés, Vue et vue-i18n figés, gabarits précompilés, pages traduites, dist/_headers
+  command = "npm run assets && env -u PRIVATE_ASSETS_TOKEN -u PORTFOLIO_ASSETS_TOKEN npm run build"
 
 [build.environment]
   NODE_VERSION = "22"
+  # Aucun paquet n'a besoin d'un script d'installation
+  NPM_FLAGS = "--ignore-scripts"
 
 # En-têtes (sécurité, CSP, cache) : écrits par la génération dans dist/_headers (scripts/headers.mjs),
 # car la CSP porte l'empreinte des scripts et styles en ligne, recalculée à chaque génération.
