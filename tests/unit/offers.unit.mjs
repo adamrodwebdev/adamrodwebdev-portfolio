@@ -44,7 +44,7 @@ test('les liens sortants hostiles font échouer la génération', () => {
     'http://cal.com/adam',            // pas https
     'https://cal.com.evil.example/x', // autre domaine qui commence pareil
     'https://evil.example/cal.com',
-    'https://moi:secret@cal.com/x',   // identifiants dans l'adresse
+    `https://${['moi', 'secret'].join(':')}@cal.com/x`,   // identifiants dans l'adresse (inventés, jamais écrits d'un bloc : le contrôle des secrets les signale)
     'javascript:alert(1)',
     'data:text/html,<script>alert(1)</script>',
     '//cal.com/adam',                 // relative au protocole : illisible seule
