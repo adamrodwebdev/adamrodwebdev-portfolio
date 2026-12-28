@@ -2,6 +2,11 @@
 
 Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEUR.MINEUR.CORRECTIF.
 
+## [Non publié]
+
+### Corrigé
+- **Essais de la bande-son** : ils cliquent le bouton de la partie, trouvé par son rôle, et non le libellé de la liste statique qui porte la même classe tant que le lecteur n'est pas monté. Rien ne change sur le site.
+
 ## [1.24.8] - 2026-12-28
 
 ### Modifié
