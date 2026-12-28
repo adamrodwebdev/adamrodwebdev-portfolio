@@ -1,6 +1,6 @@
 {
   "name": "adamrodwebdev-portfolio",
-  "version": "1.24.7",
+  "version": "1.24.8",
   "private": true,
   "description": "Portfolio AdamRodWebDev : site statique Vue 3 + vue-i18n, généré dans dist/ (gabarits précompilés, CSP stricte, aucun domaine tiers).",
   "type": "module",
@@ -9,7 +9,7 @@
     "serve": "node scripts/serve.mjs",
     "assets": "node scripts/private-assets.mjs",
     "assets:lock": "node scripts/private-assets.mjs --lock",
-    "test:unit": "node scripts/private-assets.mjs && node --test tests/unit/offers.unit.mjs tests/unit/licence.unit.mjs tests/unit/grains.unit.mjs tests/unit/private.unit.mjs",
+    "test:unit": "node scripts/private-assets.mjs && node --test tests/unit/offers.unit.mjs tests/unit/licence.unit.mjs tests/unit/grains.unit.mjs tests/unit/private.unit.mjs tests/unit/preview-server.unit.mjs tests/unit/legal-notice.unit.mjs",
     "test": "npm run test:unit && node scripts/build.mjs && playwright test"
   },
   "engines": {

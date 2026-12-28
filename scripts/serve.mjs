@@ -4,21 +4,22 @@
  * adresses sans .html, page 404 de la langue de l'adresse (/ru/… → ru/404.html, comme netlify.toml)
  * et envoi du formulaire accepté.
  *
- *   npm run build && npm run serve        (http://localhost:8080, ou PORT=… npm run serve)
+ *   npm run build && npm run serve        (http://127.0.0.1:8080, ou PORT=… npm run serve)
  *
  * Il sert aux tests Playwright, à Lighthouse et au panneau d'aperçu. Les redirections de netlify.toml
- * ne sont pas jouées.
+ * ne sont pas jouées. Il n'écoute que ce PC (127.0.0.1), et une adresse mal formée reçoit un 400 (1.24.8).
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { dirname, extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { parseHeadersFile } from './headers.mjs';
 import { DEFAULT_LANGUAGE, LANGUAGES } from '../js/i18n/languages.js';
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
-const PORT = Number(process.env.PORT ?? 8080);
+/** Ce PC seulement : le reste du réseau n'atteint pas ce serveur d'essai. */
+const HOST = '127.0.0.1';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -41,19 +42,34 @@ async function headersFor(path) {
 
 const isFile = async (file) => (await stat(file).catch(() => null))?.isFile() ?? false;
 
-/** Le fichier de dist/ que sert une adresse ({ file, folder } : folder si c'est l'index d'un dossier), ou null. */
-async function resolve(path) {
-  const file = normalize(join(DIST, decodeURIComponent(path)));
-  if (!file.startsWith(DIST) || /[\\/]_headers$/.test(file)) return null;
+/** Le chemin d'une adresse reçue ({ pathname, decodedPath }), ou null si elle est mal formée (« /%zz », « // »). */
+export function readRequestPath(requestUrl) {
+  try {
+    const { pathname } = new URL(requestUrl, 'http://localhost');
+    return { pathname, decodedPath: decodeURIComponent(pathname) };
+  } catch {
+    return null;
+  }
+}
+
+/** Le fichier de dist/ que sert un chemin décodé ({ file, folder } : folder si c'est l'index d'un dossier), ou null. */
+async function resolve(decodedPath) {
+  const file = normalize(join(DIST, decodedPath));
+  if (!file.startsWith(DIST + sep) || /[\\/]_headers$/.test(file)) return null;
   if (await isFile(file)) return { file, folder: false };
   if (await isFile(join(file, 'index.html'))) return { file: join(file, 'index.html'), folder: true };
   if (await isFile(`${file}.html`)) return { file: `${file}.html`, folder: false };
   return null;
 }
 
-createServer(async (request, response) => {
-  const { pathname } = new URL(request.url, 'http://localhost');
-  const found = await resolve(pathname);
+async function serveSite(request, response) {
+  const requestPath = readRequestPath(request.url);
+  if (!requestPath) {
+    response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Adresse mal formée');
+    return;
+  }
+  const { pathname, decodedPath } = requestPath;
+  const found = await resolve(decodedPath);
   // Un dossier sans barre finale : redirigé, comme le fait Netlify (/lumirift → /lumirift/).
   if (found?.folder && !pathname.endsWith('/')) {
     response.writeHead(301, { Location: `${pathname}/` }).end();
@@ -77,4 +93,18 @@ createServer(async (request, response) => {
   else if (COMPRESSIBLE.has(type) && /\bgzip\b/.test(accepted)) { body = gzipSync(body); headers['Content-Encoding'] = 'gzip'; }
   headers['Content-Length'] = body.length;
   response.writeHead(status, headers).end(request.method === 'HEAD' ? undefined : body);
-}).listen(PORT, () => console.log(`dist/ servi sur http://localhost:${PORT}`));
+}
+
+/** Démarre le serveur sur `port` (0 : un port libre) ; la promesse rend le serveur à l'écoute. */
+export function startPreviewServer(port) {
+  return new Promise((listening, failed) => {
+    const previewServer = createServer(serveSite);
+    previewServer.once('error', failed);
+    previewServer.listen(port, HOST, () => listening(previewServer));
+  });
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const previewServer = await startPreviewServer(Number(process.env.PORT ?? 8080));
+  console.log(`dist/ servi sur http://${HOST}:${previewServer.address().port}`);
+}

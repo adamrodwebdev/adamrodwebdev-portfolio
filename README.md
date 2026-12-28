@@ -20,7 +20,7 @@ npm run build
 npm run serve
 ```
 
-`npm run build` copie d'abord nos propres composants depuis leur dépôt privé (voir « Nos propres composants » ci-dessous : il faut une copie locale de ce dépôt ou `gh auth login`), puis écrit le site dans `dist/` (ignoré par Git, Netlify le régénère à chaque déploiement). `npm run serve` le sert sur http://localhost:8080 avec les en-têtes de Netlify, CSP comprise, et la compression : ce qui marche là marche en ligne.
+`npm run build` copie d'abord nos propres composants depuis leur dépôt privé (voir « Nos propres composants » ci-dessous : il faut une copie locale de ce dépôt ou `gh auth login`), puis écrit le site dans `dist/` (ignoré par Git, Netlify le régénère à chaque déploiement). `npm run serve` le sert sur http://127.0.0.1:8080 (ce PC seulement) avec les en-têtes de Netlify, CSP comprise, et la compression : ce qui marche là marche en ligne.
 
 ## Branches et mise en ligne
 

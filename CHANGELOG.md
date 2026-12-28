@@ -2,6 +2,14 @@
 
 Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEUR.MINEUR.CORRECTIF.
 
+## [1.24.8] - 2026-12-28
+
+### Modifié
+- **Mentions légales** : elles nomment les deux choses que le site garde dans le navigateur, la préférence de thème (`arwd-theme`) et le repère des polices déjà chargées (`arwd-fonts`), qui manquait. Un test échoue si le code garde une clé que les mentions ne nomment pas.
+
+### Corrigé
+- **Serveur d'aperçu** (`npm run serve`, jamais en ligne) : il n'écoute plus que ce PC (`127.0.0.1`), et une adresse mal formée (`/%zz`, `//`) reçoit un 400 au lieu de l'arrêter. Les tests Playwright passent par la même adresse.
+
 ## [1.24.7] - 2026-11-26
 
 ### Modifié
