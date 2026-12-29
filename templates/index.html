@@ -395,7 +395,7 @@
             <p class="field"><label for="f-budget">[[form.budgetShort]]</label>
               <select id="f-budget" name="budget">[[@budgetOptions]]</select></p>
             <p class="field"><label for="f-message">[[form.messageShort]]</label><textarea id="f-message" name="message" rows="5" required maxlength="1500"></textarea></p>
-            <p class="field field--check"><input id="f-rgpd" name="rgpd" type="checkbox" value="oui" required><label for="f-rgpd">[[form.consentShort]]</label></p>
+            <div class="field field--check"><input id="f-rgpd" name="rgpd" type="checkbox" value="oui" required><div><label for="f-rgpd">[[form.consentShort]]</label> <a class="consent-link" href="[[@personalData]]"[[@legalHreflang]] target="_blank" rel="noopener">[[form.consentLink]] <span class="visually-hidden">[[a11y.newTab]]</span></a></div></div>
             <button class="btn btn--gold" type="submit"><span>[[@sendLabel]]</span></button>
           </form>
         </div>

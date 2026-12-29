@@ -266,8 +266,9 @@ export default {
     placeholder: 'Objetivos, páginas que necesitas, plazos, webs que te gustan…',
     consent: 'Acepto que mis datos se usen solo para responder a mi solicitud. No se venden y no se conservan más de 12 meses.',
     consentShort: 'Acepto que mis datos se usen para responder a mi solicitud.',
+    consentLink: 'Qué pasa con tus datos (aviso legal, en inglés)',
     note: 'Respuesta en 2 días laborables.',
-    steps: ['Enviar solicitud', 'Cifrando…', 'Transmitiendo…', 'Confirmado'],
+    steps: ['Enviar solicitud', 'Enviando…', 'Transmitiendo…', 'Confirmado'],
     errors: {
       name: 'Escribe tu nombre (mínimo 2 caracteres).',
       email: 'Introduce un correo válido, por ejemplo nombre{at}dominio.es.',
@@ -279,9 +280,8 @@ export default {
     success: {
       title: 'Solicitud enviada',
       text: 'Gracias, {name}. Tu mensaje ha llegado. Te respondo en 2 días laborables en {email}.',
-      log1: 'Mensaje cifrado',
+      log1: 'Mensaje enviado',
       log2: 'Transmisión completada',
-      log3: 'Referencia {ticket}',
       demo: 'Vista previa: no se ha enviado ningún mensaje.',
       again: 'Enviar otra solicitud',
     },

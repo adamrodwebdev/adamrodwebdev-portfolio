@@ -43,6 +43,13 @@
   status = 301
   force = true
 
+# L'adresse courte du jeu, facile à dire et à écrire (1.24.11) : elle ouvre Lumirift sur Playgama.
+[[redirects]]
+  from = "/lumirift/play"
+  to = "https://playgama.ai/play/be4bqnmqcv"
+  status = 302
+  force = true
+
 # Une page 404 par langue (1.10.0)
 [[redirects]]
   from = "/en/*"

@@ -2,6 +2,15 @@
 
 Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEUR.MINEUR.CORRECTIF.
 
+## [1.24.11] - 2026-12-29
+
+### Ajouté
+- **`/lumirift/play`**, l'adresse courte du jeu : elle ouvre Lumirift sur Playgama (redirection de `netlify.toml`). Un test compare sa cible au lien du carrousel.
+- **Formulaire de contact** : sous la case de consentement, un lien vers la section « Données personnelles » des mentions légales, dans les cinq langues, avec et sans JavaScript. Il s'ouvre dans un nouvel onglet, pour ne pas perdre un message commencé.
+
+### Modifié
+- **Les mots du formulaire de contact** disent ce qui se passe : « Envoi… » puis « Message envoyé », à la place de « Chiffrement… » et « Message chiffré ». La référence affichée après l'envoi est retirée : elle n'était transmise à personne.
+
 ## [1.24.10] - 2026-12-29
 
 ### Modifié

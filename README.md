@@ -144,7 +144,7 @@ Le projet `desktop` tourne dans le *headless shell* de Chromium, le navigateur s
 - **Autre hébergeur** : passez `formMode` à `'endpoint'` et renseignez `formEndpoint` (Formspree, Web3Forms, votre API).
 - **Démo** : `formMode: 'demo'` joue l'animation sans rien envoyer.
 
-Les deux versions du formulaire (Vue et sans JavaScript) envoient les mêmes champs, dont la case de consentement (`rgpd=oui`) et le pot de miel (`bot-field`, vide pour un humain). La version 1.10 les enverra à l'API de l'espace client.
+Les deux versions du formulaire (Vue et sans JavaScript) envoient les mêmes champs, dont la case de consentement (`rgpd=oui`) et le pot de miel (`bot-field`, vide pour un humain). Sous la case, un lien ouvre la section « Données personnelles » des mentions légales dans un nouvel onglet, pour ne pas perdre un message commencé (`personalDataLink`, `js/i18n/languages.js`). La version 1.10 les enverra à l'API de l'espace client.
 
 **Durée de conservation** (mentions légales) : 12 mois après le dernier échange. Netlify et Zoho gardent les messages jusqu'à leur suppression : effacez à la main les envois de plus de 12 mois dans Netlify (**Forms → contact**) et dans la boîte contact@adamrodwebdev.com.
 
@@ -158,7 +158,7 @@ Les fiches des jeux mènent à leur page de jeu sur les plateformes (Playgama po
 
 Une nouvelle plateforme s'ajoute dans `js/data/platforms.js` (son nom) ; le libellé « Jouer sur … » est traduit (`swiper.playOn`). Ballmania est « À venir » tant qu'il n'a pas de page Playgama. Cocorico est « En développement », sans lien : l'application est privée et tourne sur le PC de la maison, sans serveur.
 
-Les anciennes adresses des démos redirigent (`netlify.toml`) : Catapulte Mania vers Playgama, Ballmania vers l'accueil, Lumirift (et Stackrift) vers `/lumirift/`.
+Les anciennes adresses des démos redirigent (`netlify.toml`) : Catapulte Mania vers Playgama, Ballmania vers l'accueil, Lumirift (et Stackrift) vers `/lumirift/`. L'adresse courte `/lumirift/play` ouvre le jeu sur Playgama (1.24.11).
 
 ## Page de Lumirift (`/lumirift/`)
 

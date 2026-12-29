@@ -265,8 +265,9 @@ export default {
     placeholder: 'Goals, pages you need, deadlines, sites you like…',
     consent: 'I agree that my data will be used only to reply to my request. It is never sold and is kept no longer than 12 months.',
     consentShort: 'I agree that my data will be used to reply to my request.',
+    consentLink: 'What happens to your data (legal notice)',
     note: 'Reply within 2 business days.',
-    steps: ['Send request', 'Encrypting…', 'Transmitting…', 'Confirmed'],
+    steps: ['Send request', 'Sending…', 'Transmitting…', 'Confirmed'],
     errors: {
       name: 'Enter your name (at least 2 characters).',
       email: 'Enter a valid email address, for example name{at}domain.com.',
@@ -278,9 +279,8 @@ export default {
     success: {
       title: 'Request sent',
       text: 'Thank you {name}. Your message has arrived. I will reply within 2 business days at {email}.',
-      log1: 'Message encrypted',
+      log1: 'Message sent',
       log2: 'Transmission complete',
-      log3: 'Reference {ticket}',
       demo: 'Preview: no message was actually sent.',
       again: 'Send another request',
     },

@@ -270,8 +270,9 @@ export default {
     placeholder: 'Objectifs, pages souhaitées, délais, sites que vous aimez…',
     consent: "J'accepte que mes données soient utilisées uniquement pour répondre à ma demande. Elles ne sont ni revendues ni conservées plus de 12 mois.",
     consentShort: "J'accepte que mes données soient utilisées pour répondre à ma demande.",
+    consentLink: 'Ce que deviennent vos données (mentions légales)',
     note: 'Réponse sous 48 h ouvrées.',
-    steps: ['Envoyer la demande', 'Chiffrement…', 'Transmission…', 'Confirmé'],
+    steps: ['Envoyer la demande', 'Envoi…', 'Transmission…', 'Confirmé'],
     errors: {
       name: 'Indiquez votre nom (2 caractères minimum).',
       email: 'Saisissez une adresse e-mail valide, par exemple nom{at}domaine.fr.',
@@ -283,9 +284,8 @@ export default {
     success: {
       title: 'Demande transmise',
       text: 'Merci {name}. Votre message est bien arrivé. Je vous réponds sous 48 heures ouvrées à l’adresse {email}.',
-      log1: 'Message chiffré',
+      log1: 'Message envoyé',
       log2: 'Transmission terminée',
-      log3: 'Référence {ticket}',
       demo: "Aperçu : aucun message n'a réellement été envoyé.",
       again: 'Envoyer une autre demande',
     },
