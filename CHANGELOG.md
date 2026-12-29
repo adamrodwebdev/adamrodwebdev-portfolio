@@ -2,6 +2,12 @@
 
 Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEUR.MINEUR.CORRECTIF.
 
+## [1.24.10] - 2026-12-29
+
+### Modifié
+- **La politique de confidentialité de l'application Lumirift** (`/lumirift/privacy/`), datée du 29 décembre 2026, dans ses quatre langues : le texte du dépôt du jeu, mot pour mot. La section « Âge et enfants » dit pourquoi le jeu demande l'année de naissance avant les premières pubs, où la réponse est gardée et quel type de pubs suit ; les autorisations que déclarent les bibliothèques de Google sont nommées ; ce que porte un message envoyé depuis le jeu est dit. Un test vérifie la date et l'année de naissance dans chaque langue.
+- Tests : ceux de la bande-son cliquent le bouton d'une partie, trouvé par son rôle.
+
 ## [1.24.9] - 2026-12-29
 
 ### Modifié

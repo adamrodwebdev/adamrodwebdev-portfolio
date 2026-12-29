@@ -984,6 +984,10 @@ test('lumirift : la politique de confidentialité de l’application, en quatre 
     await expect(section.locator('a[href="mailto:contact@adamrodwebdev.com"]'), lang).toHaveCount(1);
     await expect(section.locator('a[href^="/"][href*="legal"], a[href="/mentions-legales.html"]'), lang).toHaveCount(1);
   }
+  // La version du 29 décembre 2026 (1.24.10) : l'année de naissance, demandée avant les pubs, dite dans chaque langue
+  await expect(page.locator('main > .note')).toHaveText('Last updated: 29 December 2026.');
+  const YEAR_OF_BIRTH = { en: 'year of birth', fr: 'année de naissance', id: 'tahun lahirmu', ru: 'год рождения' };
+  for (const [lang, words] of Object.entries(YEAR_OF_BIRTH)) await expect(page.locator(`section#${lang}`), lang).toContainText(words);
   const html = await page.content();
   expect(html).not.toContain('[contact address]');
   expect(html).not.toMatch(/TODO/);
