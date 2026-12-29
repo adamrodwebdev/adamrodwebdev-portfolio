@@ -693,6 +693,10 @@ test('offres : avec « réduire les animations », la devise s’affiche sans er
   expect(errors).toEqual([]);
 });
 
+// Le bouton d'une partie, trouvé par son rôle : la liste statique, à l'écran tant que le lecteur n'est pas monté,
+// porte la même classe sur un simple libellé (.chapter__play--static), et un clic sur lui ne lance rien (1.24.9)
+const playButton = (chapter) => chapter.getByRole('button');
+
 // Les éclats de la scène de marque (1.22.0) : une nouvelle partie brise le logo, puis il se reforme
 test('bande-son : une nouvelle partie brise le logo le long des éclats, puis il se reforme (1.22.0)', async ({ page }) => {
   const errors = [];
@@ -705,12 +709,12 @@ test('bande-son : une nouvelle partie brise le logo le long des éclats, puis il
   expect(asked).toContain('/assets/grains/emblem-shards.bin');
   const chapters = page.locator('#soundtrack-app .chapter');
   const canvas = stage.locator('canvas');
-  await chapters.nth(1).locator('.chapter__play').click();
+  await playButton(chapters.nth(1)).click();
   await expect(chapters.nth(1)).toHaveAttribute('aria-current', 'time', { timeout: 10_000 });
   // La partie suivante, le logo à l'écran (un clic qui ne fait pas défiler la page) : la cassure commence,
   // puis se termine (le logo est revenu)
   await stage.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await chapters.nth(2).locator('.chapter__play').dispatchEvent('click');
+  await playButton(chapters.nth(2)).dispatchEvent('click');
   await expect(canvas).toHaveAttribute('data-breaking', '', { timeout: 5000 });
   await expect(canvas).not.toHaveAttribute('data-breaking', /.*/, { timeout: 8000 });
   await page.locator('#nav-app .sound-btn').click();
@@ -722,7 +726,7 @@ test('bande-son : chaque partie se joue depuis son début, et s’allume', async
   await page.goto('/#bande-son');
   const chapters = page.locator('#soundtrack-app .chapter');
   await expect(chapters).toHaveCount(SECTIONS.length);
-  await chapters.nth(3).locator('.chapter__play').click();
+  await playButton(chapters.nth(3)).click();
   await expect(chapters.nth(3)).toHaveAttribute('aria-current', 'time', { timeout: 10_000 });
   const position = Number(await page.locator('#soundtrack-app .sound-deck__timeline input').inputValue());
   expect(position).toBeGreaterThanOrEqual(Math.floor(SECTIONS[3].start));
@@ -978,6 +982,10 @@ test('lumirift : la politique de confidentialité de l’application, en quatre 
     await expect(section.locator('a[href="mailto:contact@adamrodwebdev.com"]'), lang).toHaveCount(1);
     await expect(section.locator('a[href^="/"][href*="legal"], a[href="/mentions-legales.html"]'), lang).toHaveCount(1);
   }
+  // La version du 29 décembre 2026 (1.24.10) : l'année de naissance, demandée avant les pubs, dite dans chaque langue
+  await expect(page.locator('main > .note')).toHaveText('Last updated: 29 December 2026.');
+  const YEAR_OF_BIRTH = { en: 'year of birth', fr: 'année de naissance', id: 'tahun lahirmu', ru: 'год рождения' };
+  for (const [lang, words] of Object.entries(YEAR_OF_BIRTH)) await expect(page.locator(`section#${lang}`), lang).toContainText(words);
   const html = await page.content();
   expect(html).not.toContain('[contact address]');
   expect(html).not.toMatch(/TODO/);
