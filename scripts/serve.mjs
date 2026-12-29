@@ -9,10 +9,11 @@
  * Il sert aux tests Playwright, à Lighthouse et au panneau d'aperçu. Les redirections de netlify.toml
  * ne sont pas jouées. Il n'écoute que ce PC (127.0.0.1), et une adresse mal formée reçoit un 400 (1.24.8).
  */
+import { realpathSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, normalize, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { parseHeadersFile } from './headers.mjs';
 import { DEFAULT_LANGUAGE, LANGUAGES } from '../js/i18n/languages.js';
@@ -104,7 +105,8 @@ export function startPreviewServer(port) {
   });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// Lancé par son adresse, et non importé : les vrais chemins sont comparés, un dossier lié mène au même fichier
+if (process.argv[1] && realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url))) {
   const previewServer = await startPreviewServer(Number(process.env.PORT ?? 8080));
   console.log(`dist/ servi sur http://${HOST}:${previewServer.address().port}`);
 }

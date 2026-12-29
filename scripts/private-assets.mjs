@@ -20,10 +20,10 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 export const LOCK_FILE = 'private-assets.lock.json';
 export const REPOSITORY = 'adamrodwebdev/private-assets';
@@ -235,7 +235,8 @@ export async function writeLock(root, { env = process.env, log = console.log } =
   log(`✔ ${LOCK_FILE} : ${files.length} fichiers au commit ${commit.slice(0, 12)}`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// Lancé par son adresse, et non importé : les vrais chemins sont comparés, un dossier lié mène au même fichier
+if (process.argv[1] && realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url))) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   try {
     if (process.argv.includes('--lock')) {

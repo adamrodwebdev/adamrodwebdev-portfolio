@@ -16,6 +16,11 @@ describe('la génération chez Netlify', () => {
     assert.match(netlifySettings, /^\s*NPM_FLAGS = "--ignore-scripts"$/m);
   });
 
+  it('installe les paquets sans poser leurs raccourcis de commande', () => {
+    const [, buildEnvironment] = /^\[build\.environment\]\n([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(netlifySettings);
+    assert.match(buildEnvironment, /^\s*NPM_CONFIG_BIN_LINKS = "false"$/m);
+  });
+
   it('la copie de nos composants ne charge que des modules de Node', () => {
     const imported = [...assetsScript.matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)].map(([, name]) => name);
     assert.ok(imported.length > 0);

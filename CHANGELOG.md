@@ -2,9 +2,13 @@
 
 Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEUR.MINEUR.CORRECTIF.
 
-## [Non publié]
+## [1.24.9] - 2026-12-29
+
+### Modifié
+- **Génération chez Netlify** : les paquets s'installent sans poser leurs raccourcis de commande, dont la génération ne se sert pas.
 
 ### Corrigé
+- **`npm run assets` et `npm run serve` à travers un dossier lié** (jonction ou lien symbolique) : ils font leur travail, au lieu de finir en silence avec le code 0. Un test lance les deux par un tel dossier.
 - **Essais de la bande-son** : ils cliquent le bouton de la partie, trouvé par son rôle, et non le libellé de la liste statique qui porte la même classe tant que le lecteur n'est pas monté. Rien ne change sur le site.
 
 ## [1.24.8] - 2026-12-28
