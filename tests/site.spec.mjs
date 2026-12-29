@@ -1055,6 +1055,9 @@ test('lumirift : la politique de confidentialité de l’application, en quatre 
   await expect(page.locator('main > .note')).toHaveText('Last updated: 29 December 2026.');
   const YEAR_OF_BIRTH = { en: 'year of birth', fr: 'année de naissance', id: 'tahun lahirmu', ru: 'год рождения' };
   for (const [lang, words] of Object.entries(YEAR_OF_BIRTH)) await expect(page.locator(`section#${lang}`), lang).toContainText(words);
+  // Toutes les autorisations des bibliothèques de Google (1.24.11), jusqu'à la dernière
+  const BACKGROUND_TASK = { en: 'finishing a task in the background', fr: 'finir une tâche en arrière-plan', id: 'menyelesaikan tugas di latar belakang', ru: 'завершение задачи в фоне' };
+  for (const [lang, words] of Object.entries(BACKGROUND_TASK)) await expect(page.locator(`section#${lang}`), lang).toContainText(words);
   const html = await page.content();
   expect(html).not.toContain('[contact address]');
   expect(html).not.toMatch(/TODO/);

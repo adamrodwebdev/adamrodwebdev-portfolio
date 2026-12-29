@@ -10,6 +10,7 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEU
 
 ### Modifié
 - **Les mots du formulaire de contact** disent ce qui se passe : « Envoi… » puis « Message envoyé », à la place de « Chiffrement… » et « Message chiffré ». La référence affichée après l'envoi est retirée : elle n'était transmise à personne.
+- **La politique de confidentialité de l'application Lumirift** nomme toutes les autorisations que déclarent les bibliothèques de Google, dans ses quatre langues : le texte du dépôt du jeu, mot pour mot.
 
 ## [1.24.10] - 2026-12-29
 
