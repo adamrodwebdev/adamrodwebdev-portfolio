@@ -12,7 +12,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { messages, lumiriftPage } from '../js/i18n/messages.js';
-import { LANGUAGES, DEFAULT_LANGUAGE } from '../js/i18n/languages.js';
+import { LANGUAGES, DEFAULT_LANGUAGE, personalDataLink } from '../js/i18n/languages.js';
 import { config } from '../js/config.js';
 import { projects } from '../js/data/projects.js';
 import { playLinks } from '../js/data/platforms.js';
@@ -176,6 +176,7 @@ export async function buildPages({ root, out, imports }) {
       footerLangs: others.map((p) => `<li><a href="${p.base}" hreflang="${p.code}" lang="${p.code}">${escape(p.name)}</a></li>`).join('\n          '),
       thanks: page.thanks,
       legal: page.legal,
+      personalData: personalDataLink(page).href,
       // Les mentions légales n'existent qu'en français et en anglais : le lien dit vers quelle langue il mène
       legalHreflang: page.legal.startsWith(page.base) ? '' : ' hreflang="en"',
       typeOptions: m.form.types.map((o) => `<option>${escape(o)}</option>`).join(''),

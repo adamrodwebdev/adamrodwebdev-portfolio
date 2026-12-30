@@ -4,6 +4,7 @@
 //  - le formulaire de contact envoie le consentement et garde le pot de miel, avec et sans JavaScript.
 import { readdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { messages } from '../js/i18n/messages.js';
 
 /** Les pages publiées, d'après les fichiers HTML de dist/. */
 const PAGES = readdirSync('dist', { recursive: true })
@@ -119,6 +120,68 @@ test('formulaire (Vue) : envoie le consentement et le pot de miel', async ({ pag
   expect(sent.get('nom')).toBe('Camille Martin');
 });
 
+// ----- Les mots du formulaire et le lien vers les données personnelles (1.24.11) -----
+
+/** Les mots de l'envoi, écrits ici en toutes lettres, et les mentions légales où mène le lien. */
+const FORM_WORDS = {
+  fr: { path: '/', sending: 'Envoi…', sent: 'Message envoyé', done: 'Transmission terminée', notice: '/mentions-legales.html#personal-data', section: 'Données personnelles' },
+  en: { path: '/en/', sending: 'Sending…', sent: 'Message sent', done: 'Transmission complete', notice: '/en/legal-notice.html#personal-data', section: 'Personal data' },
+  ru: { path: '/ru/', sending: 'Отправка…', sent: 'Сообщение отправлено', done: 'Передача завершена', notice: '/en/legal-notice.html#personal-data', section: 'Personal data' },
+  it: { path: '/it/', sending: 'Invio…', sent: 'Messaggio inviato', done: 'Trasmissione completata', notice: '/en/legal-notice.html#personal-data', section: 'Personal data' },
+  es: { path: '/es/', sending: 'Enviando…', sent: 'Mensaje enviado', done: 'Transmisión completada', notice: '/en/legal-notice.html#personal-data', section: 'Personal data' },
+};
+const horizontalOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const consentLinkOf = (page, lang) => page.locator('#contact-app').getByRole('link', { name: messages[lang].form.consentLink });
+
+for (const [lang, words] of Object.entries(FORM_WORDS)) {
+  test(`formulaire (${lang}) : les mots disent l'envoi, sans référence, et le lien mène aux données personnelles, à 320 px`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.route((url) => url.pathname === '/', (route) => (
+      route.request().method() === 'POST' ? route.fulfill({ status: 200, body: '' }) : route.continue()));
+    await page.goto(words.path);
+    const form = page.locator('#contact-app form[aria-busy]');
+    await form.scrollIntoViewIfNeeded();
+    await expect(form).toBeVisible();
+
+    const link = consentLinkOf(page, lang);
+    await expect(link).toHaveAttribute('href', words.notice);
+    await expect(link).toHaveAccessibleName(`${messages[lang].form.consentLink} ${messages[lang].a11y.newTab}`);
+    if (['ru', 'it', 'es'].includes(lang)) await expect(link).toHaveAttribute('hreflang', 'en');
+    else await expect(link).not.toHaveAttribute('hreflang');
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await horizontalOverflow(page)).toBe(0);
+
+    await page.fill('#f-nom', 'Camille Martin');
+    await page.fill('#f-email', 'camille@example.com');
+    await page.fill('#f-message', 'Bonjour, je voudrais un site vitrine pour mon atelier.');
+    await page.check('#f-rgpd');
+    const submitButton = form.locator('button[type="submit"]');
+    // Le bouton change de mot en moins d'une seconde : chaque mot est noté dans la page, rien à attraper au vol
+    const shownLabels = await submitButton.evaluateHandle((button) => {
+      const labels = [];
+      new MutationObserver(() => labels.push(button.textContent.trim())).observe(button, { childList: true, characterData: true, subtree: true });
+      return labels;
+    });
+    await submitButton.click();
+    const log = page.locator('#contact-app .success__log li');
+    await expect(log).toHaveText([`[OK] ${words.sent}`, `[OK] ${words.done}`], { timeout: 10_000 });
+    expect((await shownLabels.jsonValue())[0]).toBe(words.sending);
+    expect(await horizontalOverflow(page)).toBe(0);
+  });
+}
+
+test('formulaire : le lien des données personnelles ouvre un onglet, sans perdre le message commencé ni cocher la case', async ({ page }) => {
+  await page.goto('/');
+  const form = page.locator('#contact-app form[aria-busy]');
+  await form.scrollIntoViewIfNeeded();
+  await page.fill('#f-message', 'Un message commencé.');
+  const [notice] = await Promise.all([page.waitForEvent('popup'), consentLinkOf(page, 'fr').click()]);
+  await expect(notice).toHaveURL(/\/mentions-legales\.html#personal-data$/);
+  await expect(notice.getByRole('heading', { name: 'Données personnelles' })).toBeInViewport();
+  await expect(page.locator('#f-message')).toHaveValue('Un message commencé.');
+  await expect(page.locator('#f-rgpd')).not.toBeChecked();
+});
+
 // ----- Données vérifiées à la porte (1.13.1) -----
 
 test('formulaire (Vue) : envoie des textes nettoyés et des choix pris dans leurs listes', async ({ page }) => {
@@ -208,7 +271,6 @@ const flatten = (object, prefix = '') => Object.entries(object).flatMap(([key, v
 const placeholders = (text) => (String(text).match(/\{\w+\}/g) ?? []).sort().join(' ');
 
 test('traductions : chaque langue a les clés, les listes et les paramètres du français', async () => {
-  const { messages } = await import('../js/i18n/messages.js');
   const reference = new Map(flatten(messages.fr));
   for (const [code, texts] of Object.entries(messages)) {
     const flat = new Map(flatten(texts));
@@ -588,7 +650,6 @@ test('partition : chaque note tient dans sa mesure, chaque accord existe, les pa
 });
 
 test('bande-son : l’interrupteur de l’en-tête lance et coupe le thème, le lecteur suit', async ({ page }) => {
-  const { messages } = await import('../js/i18n/messages.js');
   await page.goto('/');
   await expect(page.locator('.player')).toHaveCount(0);
   const toggle = page.locator('#nav-app .sound-btn');
@@ -695,6 +756,10 @@ test('offres : avec « réduire les animations », la devise s’affiche sans er
   expect(errors).toEqual([]);
 });
 
+// Le bouton d'une partie, trouvé par son rôle : la liste statique, à l'écran tant que le lecteur n'est pas monté,
+// porte la même classe sur un simple libellé (.chapter__play--static), et un clic sur lui ne lance rien (1.24.9)
+const playButton = (chapter) => chapter.getByRole('button');
+
 // Les éclats de la scène de marque (1.22.0) : une nouvelle partie brise le logo, puis il se reforme
 test('bande-son : une nouvelle partie brise le logo le long des éclats, puis il se reforme (1.22.0)', async ({ page }) => {
   const errors = [];
@@ -707,12 +772,12 @@ test('bande-son : une nouvelle partie brise le logo le long des éclats, puis il
   expect(asked).toContain('/assets/grains/emblem-shards.bin');
   const chapters = page.locator('#soundtrack-app .chapter');
   const canvas = stage.locator('canvas');
-  await chapters.nth(1).locator('.chapter__play').click();
+  await playButton(chapters.nth(1)).click();
   await expect(chapters.nth(1)).toHaveAttribute('aria-current', 'time', { timeout: 10_000 });
   // La partie suivante, le logo à l'écran (un clic qui ne fait pas défiler la page) : la cassure commence,
   // puis se termine (le logo est revenu)
   await stage.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await chapters.nth(2).locator('.chapter__play').dispatchEvent('click');
+  await playButton(chapters.nth(2)).dispatchEvent('click');
   await expect(canvas).toHaveAttribute('data-breaking', '', { timeout: 5000 });
   await expect(canvas).not.toHaveAttribute('data-breaking', /.*/, { timeout: 8000 });
   await page.locator('#nav-app .sound-btn').click();
@@ -724,7 +789,7 @@ test('bande-son : chaque partie se joue depuis son début, et s’allume', async
   await page.goto('/#bande-son');
   const chapters = page.locator('#soundtrack-app .chapter');
   await expect(chapters).toHaveCount(SECTIONS.length);
-  await chapters.nth(3).locator('.chapter__play').click();
+  await playButton(chapters.nth(3)).click();
   await expect(chapters.nth(3)).toHaveAttribute('aria-current', 'time', { timeout: 10_000 });
   const position = Number(await page.locator('#soundtrack-app .sound-deck__timeline input').inputValue());
   expect(position).toBeGreaterThanOrEqual(Math.floor(SECTIONS[3].start));
@@ -736,7 +801,6 @@ test('bande-son : chaque partie se joue depuis son début, et s’allume', async
 // ----- Offre commerciale (1.17.0) -----
 
 test('offres : trois formules, la maintenance et le pré-audit, aux prix de la langue (1.17.0)', async ({ page }) => {
-  const { messages } = await import('../js/i18n/messages.js');
   const { plans, care, audit } = await import('../js/data/offers.js');
   for (const [path, lang] of [['/', 'fr'], ['/en/', 'en'], ['/ru/', 'ru'], ['/it/', 'it'], ['/es/', 'es']]) {
     await page.goto(path);
@@ -755,7 +819,6 @@ test('offres : trois formules, la maintenance et le pré-audit, aux prix de la l
 });
 
 test('offres : chaque bouton choisit son type de projet dans le formulaire (1.17.0)', async ({ page }) => {
-  const { messages } = await import('../js/i18n/messages.js');
   const { PROJECT_TYPES } = await import('../js/data/offers.js');
   const types = messages.fr.form.types;
   await page.goto('/');
@@ -823,8 +886,7 @@ test.describe('sans JavaScript', () => {
   });
 
   test('bande-son : les cinq parties et la note restent lisibles', async ({ page }) => {
-    const { messages } = await import('../js/i18n/messages.js');
-    await page.goto('/');
+      await page.goto('/');
     await expect(page.locator('#bande-son .chapter')).toHaveCount(5);
     await expect(page.locator('#bande-son .no-js-only')).toHaveText(messages.fr.soundtrack.noscript);
   });
@@ -844,6 +906,15 @@ test.describe('sans JavaScript', () => {
     await menu.getByRole('link', { name: 'Русский' }).click();
     await page.waitForURL('**/ru/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  });
+
+  test('formulaire : le lien vers les données personnelles, dans les cinq langues (1.24.11)', async ({ page }) => {
+    for (const [lang, words] of Object.entries(FORM_WORDS)) {
+      await page.goto(words.path);
+      await expect(consentLinkOf(page, lang), lang).toHaveAttribute('href', words.notice);
+      await page.goto(words.notice);
+      await expect(page.getByRole('heading', { name: words.section }), lang).toBeInViewport();
+    }
   });
 
   test('formulaire : envoie le consentement et le pot de miel', async ({ page }) => {
@@ -980,6 +1051,13 @@ test('lumirift : la politique de confidentialité de l’application, en quatre 
     await expect(section.locator('a[href="mailto:contact@adamrodwebdev.com"]'), lang).toHaveCount(1);
     await expect(section.locator('a[href^="/"][href*="legal"], a[href="/mentions-legales.html"]'), lang).toHaveCount(1);
   }
+  // La version du 29 décembre 2026 (1.24.10) : l'année de naissance, demandée avant les pubs, dite dans chaque langue
+  await expect(page.locator('main > .note')).toHaveText('Last updated: 29 December 2026.');
+  const YEAR_OF_BIRTH = { en: 'year of birth', fr: 'année de naissance', id: 'tahun lahirmu', ru: 'год рождения' };
+  for (const [lang, words] of Object.entries(YEAR_OF_BIRTH)) await expect(page.locator(`section#${lang}`), lang).toContainText(words);
+  // Toutes les autorisations des bibliothèques de Google (1.24.11), jusqu'à la dernière
+  const BACKGROUND_TASK = { en: 'finishing a task in the background', fr: 'finir une tâche en arrière-plan', id: 'menyelesaikan tugas di latar belakang', ru: 'завершение задачи в фоне' };
+  for (const [lang, words] of Object.entries(BACKGROUND_TASK)) await expect(page.locator(`section#${lang}`), lang).toContainText(words);
   const html = await page.content();
   expect(html).not.toContain('[contact address]');
   expect(html).not.toMatch(/TODO/);

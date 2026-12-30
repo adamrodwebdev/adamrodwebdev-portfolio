@@ -19,6 +19,18 @@ export const LANGUAGES = [
   { code: 'es', name: 'Español', base: '/es/', thanks: '/es/thank-you.html', legal: '/en/legal-notice.html', intl: 'es-ES' },
 ];
 
+/** La section des mentions légales sur les données personnelles : la même ancre dans les deux langues (1.24.11). */
+const PERSONAL_DATA_ANCHOR = '#personal-data';
+
+/**
+ * Le lien du formulaire de contact vers ce que deviennent les données (1.24.11). `hreflang` nomme la langue de la
+ * page visée quand ce n'est pas celle du visiteur, sinon il est nul.
+ */
+export const personalDataLink = (language) => ({
+  href: language.legal + PERSONAL_DATA_ANCHOR,
+  hreflang: language.legal.startsWith(language.base) ? null : 'en',
+});
+
 /** La langue par défaut du site (x-default, langue de repli). */
 export const DEFAULT_LANGUAGE = LANGUAGES[0];
 

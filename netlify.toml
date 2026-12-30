@@ -2,11 +2,16 @@
 # puis la génération écrit le site dans dist/, seul dossier publié (1.9.0).
 [build]
   publish = "dist"
-  # Fichiers publiés, Vue et vue-i18n figés, gabarits précompilés, pages traduites, dist/_headers
-  command = "npm run build"
+  # D'abord nos composants (Node seul, aucun paquet), puis la génération, qui n'a plus besoin d'accès :
+  # fichiers publiés, Vue et vue-i18n figés, gabarits précompilés, pages traduites, dist/_headers
+  command = "npm run assets && env -u PRIVATE_ASSETS_TOKEN -u PORTFOLIO_ASSETS_TOKEN npm run build"
 
 [build.environment]
   NODE_VERSION = "22"
+  # Aucun paquet n'a besoin d'un script d'installation
+  NPM_FLAGS = "--ignore-scripts"
+  # ni de raccourci de commande (node_modules/.bin) : la génération appelle node directement
+  NPM_CONFIG_BIN_LINKS = "false"
 
 # En-têtes (sécurité, CSP, cache) : écrits par la génération dans dist/_headers (scripts/headers.mjs),
 # car la CSP porte l'empreinte des scripts et styles en ligne, recalculée à chaque génération.
@@ -36,6 +41,13 @@
   from = "/demos/stackrift/*"
   to = "/lumirift/"
   status = 301
+  force = true
+
+# L'adresse courte du jeu, facile à dire et à écrire (1.24.11) : elle ouvre Lumirift sur Playgama.
+[[redirects]]
+  from = "/lumirift/play"
+  to = "https://playgama.ai/play/be4bqnmqcv"
+  status = 302
   force = true
 
 # Une page 404 par langue (1.10.0)

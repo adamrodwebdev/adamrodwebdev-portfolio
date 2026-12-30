@@ -1,6 +1,8 @@
 import { reactive, ref, computed, nextTick, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { config } from '../config.js';
+import { locale } from '../i18n/index.js';
+import { languageOf, personalDataLink } from '../i18n/languages.js';
 import { burst } from '../fx/particles.js';
 import { TEXT_LIMITS, cleanText, textLength } from '../input.js';
 import { PROJECT_TYPES } from '../data/offers.js';
@@ -28,7 +30,6 @@ export default {
     const successTitle = ref(null);
     const shaking = ref(false);
     const errorMsg = ref('');
-    const ticket = ref('');
     let stopBurst = null;
 
     // Ce qui part est nettoyé (invisibles retirés, espaces resserrés) et borné ; type et budget
@@ -88,7 +89,6 @@ export default {
         const [res] = await Promise.all([send(), wait(900).then(() => { step.value = 2; })]);
         await wait(700); step.value = 3; await wait(450);
         demo.value = !!res.demo;
-        ticket.value = 'ARW-' + Date.now().toString(36).toUpperCase().slice(-6);
         state.value = 'sent';
         await nextTick();
         successTitle.value?.focus();
@@ -122,7 +122,7 @@ export default {
     document.addEventListener('click', pickType);
     onBeforeUnmount(() => document.removeEventListener('click', pickType));
 
-    return { form, touched, errors, show, state, step, stepLabels, submit, reset, formEl, canvas, successTitle, shaking, errorMsg, ticket, demo, types, budgets, MAX, LIMITS: TEXT_LIMITS, email: config.contactEmail, t };
+    return { form, touched, errors, show, state, step, stepLabels, submit, reset, formEl, canvas, successTitle, shaking, errorMsg, demo, types, budgets, MAX, LIMITS: TEXT_LIMITS, email: config.contactEmail, dataLink: personalDataLink(languageOf(locale)), t };
   },
   template: `
   <Transition name="swap" mode="out-in">
@@ -181,6 +181,7 @@ export default {
         <input id="f-rgpd" class="check" type="checkbox" v-model="form.rgpd" @change="touched.rgpd = true" :aria-invalid="show('rgpd') ? 'true' : 'false'" aria-describedby="e-rgpd">
         <div>
           <label for="f-rgpd">{{ t('form.consent') }}</label>
+          <a class="consent-link" :href="dataLink.href" :hreflang="dataLink.hreflang" target="_blank" rel="noopener">{{ t('form.consentLink') }} <span class="visually-hidden">{{ t('a11y.newTab') }}</span></a>
           <Transition name="err"><p v-if="show('rgpd')" id="e-rgpd" class="field__error">{{ errors.rgpd }}</p></Transition>
         </div>
       </div>
@@ -209,7 +210,6 @@ export default {
       <ol class="success__log">
         <li style="animation-delay:1.5s"><b>[OK]</b> {{ t('form.success.log1') }}</li>
         <li style="animation-delay:1.7s"><b>[OK]</b> {{ t('form.success.log2') }}</li>
-        <li style="animation-delay:1.9s"><b>[OK]</b> {{ t('form.success.log3', { ticket }) }}</li>
       </ol>
       <p v-if="demo" class="success__demo">{{ t('form.success.demo') }}</p>
       <button class="btn btn--ghost" type="button" @click="reset"><span>{{ t('form.success.again') }}</span></button>

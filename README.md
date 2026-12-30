@@ -20,7 +20,7 @@ npm run build
 npm run serve
 ```
 
-`npm run build` copie d'abord nos propres composants depuis leur dépôt privé (voir « Nos propres composants » ci-dessous : il faut une copie locale de ce dépôt ou `gh auth login`), puis écrit le site dans `dist/` (ignoré par Git, Netlify le régénère à chaque déploiement). `npm run serve` le sert sur http://localhost:8080 avec les en-têtes de Netlify, CSP comprise, et la compression : ce qui marche là marche en ligne.
+`npm run build` copie d'abord nos propres composants depuis leur dépôt privé (voir « Nos propres composants » ci-dessous : il faut une copie locale de ce dépôt ou `gh auth login`), puis écrit le site dans `dist/` (ignoré par Git, Netlify le régénère à chaque déploiement). `npm run serve` le sert sur http://127.0.0.1:8080 (ce PC seulement) avec les en-têtes de Netlify, CSP comprise, et la compression : ce qui marche là marche en ligne.
 
 ## Branches et mise en ligne
 
@@ -98,7 +98,7 @@ Règle de l'utilisateur du 26 novembre 2026 : ce que nous créons (polices, anim
 Restent ici, comme code du site : `soundtrack-grains.js`, `clients-dust.js`, `effects.js`, `particles.js`, `js/audio/soundtrack.js` et les composants.
 
 - **`private-assets.lock.json`** (public) épingle le commit du dépôt privé, la taille et le SHA-256 de chaque fichier. `scripts/private-assets.mjs` (première étape de `npm run build` et de `npm run test:unit`, ou seul : `npm run assets`) copie chaque fichier absent ou altéré, au commit épinglé : depuis une copie locale du dépôt privé (le dossier voisin `…/claude/private-assets`, ou `PRIVATE_ASSETS_DIR`), sinon par l'API de GitHub avec `PRIVATE_ASSETS_TOKEN` (l'ancien nom `PORTFOLIO_ASSETS_TOKEN` est encore lu pendant une version) ou, hors de Netlify, le jeton de `gh auth token`. Un fichier manquant, une taille ou une empreinte fausse, ni copie ni jeton : **la génération s'arrête** et nomme chaque fichier.
-- **Netlify** lit la variable d'environnement `PRIVATE_ASSETS_TOKEN` : le jeton GitHub *fine-grained* commun à tous les projets, en lecture seule (Contents : read), limité au seul dépôt `private-assets`, avec une date d'expiration. Le renouveler avant qu'il expire, sinon le déploiement suivant échoue.
+- **Netlify** lit la variable d'environnement `PRIVATE_ASSETS_TOKEN` : le jeton GitHub *fine-grained* commun à tous les projets, en lecture seule (Contents : read), limité au seul dépôt `private-assets`, avec une date d'expiration. Le renouveler avant qu'il expire, sinon le déploiement suivant échoue. La commande de `netlify.toml` copie d'abord les composants (`npm run assets`), puis génère le site.
 - **Changer un composant** : dans son dépôt privé (chacun a son README), commit ; dans `private-sources/portfolio/assets-build/`, `npm run build` (compile, marque, écrit dans `private-assets/portfolio/`), puis dans `private-assets` commit de ce seul dossier (`git pull --rebase`, jamais de force), push ; ici, `npm run assets:lock` (épingle le nouveau commit), `npm test`, commit du verrou.
 - **Protections** : les scripts sont compilés par esbuild (ni carte de source ni commentaire, une mention de droits en tête de chaque fichier) ; chaque fichier de grains porte une marque invisible (le bit le plus bas de quelques centaines de valeurs) ; Clivage dit ses droits dans ses tables (`name` 0 et 13, `fsType` 4). `tests/unit/private.unit.mjs` échoue si un de ces fichiers est de nouveau suivi par Git, ou si un script copié n'est pas compilé.
 - **L'historique** garde les versions publiées avant le 26 novembre 2026 : choix de l'utilisateur, qui n'a pas voulu le réécrire. Le site les sert de toute façon à chaque visiteur ; ce qui ne sort plus, ce sont les sources lisibles et leurs générateurs.
@@ -144,7 +144,7 @@ Le projet `desktop` tourne dans le *headless shell* de Chromium, le navigateur s
 - **Autre hébergeur** : passez `formMode` à `'endpoint'` et renseignez `formEndpoint` (Formspree, Web3Forms, votre API).
 - **Démo** : `formMode: 'demo'` joue l'animation sans rien envoyer.
 
-Les deux versions du formulaire (Vue et sans JavaScript) envoient les mêmes champs, dont la case de consentement (`rgpd=oui`) et le pot de miel (`bot-field`, vide pour un humain). La version 1.10 les enverra à l'API de l'espace client.
+Les deux versions du formulaire (Vue et sans JavaScript) envoient les mêmes champs, dont la case de consentement (`rgpd=oui`) et le pot de miel (`bot-field`, vide pour un humain). Sous la case, un lien ouvre la section « Données personnelles » des mentions légales dans un nouvel onglet, pour ne pas perdre un message commencé (`personalDataLink`, `js/i18n/languages.js`). La version 1.10 les enverra à l'API de l'espace client.
 
 **Durée de conservation** (mentions légales) : 12 mois après le dernier échange. Netlify et Zoho gardent les messages jusqu'à leur suppression : effacez à la main les envois de plus de 12 mois dans Netlify (**Forms → contact**) et dans la boîte contact@adamrodwebdev.com.
 
@@ -158,7 +158,7 @@ Les fiches des jeux mènent à leur page de jeu sur les plateformes (Playgama po
 
 Une nouvelle plateforme s'ajoute dans `js/data/platforms.js` (son nom) ; le libellé « Jouer sur … » est traduit (`swiper.playOn`). Ballmania est « À venir » tant qu'il n'a pas de page Playgama. Cocorico est « En développement », sans lien : l'application est privée et tourne sur le PC de la maison, sans serveur.
 
-Les anciennes adresses des démos redirigent (`netlify.toml`) : Catapulte Mania vers Playgama, Ballmania vers l'accueil, Lumirift (et Stackrift) vers `/lumirift/`.
+Les anciennes adresses des démos redirigent (`netlify.toml`) : Catapulte Mania vers Playgama, Ballmania vers l'accueil, Lumirift (et Stackrift) vers `/lumirift/`. L'adresse courte `/lumirift/play` ouvre le jeu sur Playgama (1.24.11).
 
 ## Page de Lumirift (`/lumirift/`)
 

@@ -2,6 +2,40 @@
 
 Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) : MAJEUR.MINEUR.CORRECTIF.
 
+## [1.24.11] - 2026-12-29
+
+### Ajouté
+- **`/lumirift/play`**, l'adresse courte du jeu : elle ouvre Lumirift sur Playgama (redirection de `netlify.toml`). Un test compare sa cible au lien du carrousel.
+- **Formulaire de contact** : sous la case de consentement, un lien vers la section « Données personnelles » des mentions légales, dans les cinq langues, avec et sans JavaScript. Il s'ouvre dans un nouvel onglet, pour ne pas perdre un message commencé.
+
+### Modifié
+- **Les mots du formulaire de contact** disent ce qui se passe : « Envoi… » puis « Message envoyé », à la place de « Chiffrement… » et « Message chiffré ». La référence affichée après l'envoi est retirée : elle n'était transmise à personne.
+- **La politique de confidentialité de l'application Lumirift** nomme toutes les autorisations que déclarent les bibliothèques de Google, dans ses quatre langues : le texte du dépôt du jeu, mot pour mot.
+
+## [1.24.10] - 2026-12-29
+
+### Modifié
+- **La politique de confidentialité de l'application Lumirift** (`/lumirift/privacy/`), datée du 29 décembre 2026, dans ses quatre langues : le texte du dépôt du jeu, mot pour mot. La section « Âge et enfants » dit pourquoi le jeu demande l'année de naissance avant les premières pubs, où la réponse est gardée et quel type de pubs suit ; les autorisations que déclarent les bibliothèques de Google sont nommées ; ce que porte un message envoyé depuis le jeu est dit. Un test vérifie la date et l'année de naissance dans chaque langue.
+- Tests : ceux de la bande-son cliquent le bouton d'une partie, trouvé par son rôle.
+
+## [1.24.9] - 2026-12-29
+
+### Modifié
+- **Génération chez Netlify** : les paquets s'installent sans poser leurs raccourcis de commande, dont la génération ne se sert pas.
+
+### Corrigé
+- **`npm run assets` et `npm run serve` à travers un dossier lié** (jonction ou lien symbolique) : ils font leur travail, au lieu de finir en silence avec le code 0. Un test lance les deux par un tel dossier.
+- **Essais de la bande-son** : ils cliquent le bouton de la partie, trouvé par son rôle, et non le libellé de la liste statique qui porte la même classe tant que le lecteur n'est pas monté. Rien ne change sur le site.
+
+## [1.24.8] - 2026-12-28
+
+### Modifié
+- **Mentions légales** : elles nomment les deux choses que le site garde dans le navigateur, la préférence de thème (`arwd-theme`) et le repère des polices déjà chargées (`arwd-fonts`), qui manquait. Un test échoue si le code garde une clé que les mentions ne nomment pas.
+- **Génération chez Netlify** : elle copie d'abord nos composants, puis génère le site ; les paquets s'installent sans jouer de script.
+
+### Corrigé
+- **Serveur d'aperçu** (`npm run serve`, jamais en ligne) : il n'écoute plus que ce PC (`127.0.0.1`), et une adresse mal formée (`/%zz`, `//`) reçoit un 400 au lieu de l'arrêter. Les tests Playwright passent par la même adresse.
+
 ## [1.24.7] - 2026-11-26
 
 ### Modifié
